@@ -1,6 +1,6 @@
 # Ancient Translator
 
-A rule-based translation workbench for the old Indo-European languages, made for Hew Carroll's series of mythology books. It begins with Old Norse and the Völuspá, the poem that opens the Poetic Edda.
+A rule-based translation workbench for the old Indo-European languages, made for Hew Carroll's series of mythology books. One repository and one app serve every language. It begins with Old Norse and the Völuspá, the poem that opens the Poetic Edda, and it runs at [hewcarroll.com/translate](https://hewcarroll.com/translate/).
 
 For every word of the poem, the workbench lists each grammatical reading the rules allow and every English sense the dictionaries print, and it names the source of each one, down to the dictionary entry or the numbered section of the grammar that states the rule. Beside each stanza it sets the older public-domain translations as witnesses, so you can see how earlier translators handled the same line. The English line under each stanza is chosen by a person from those options, and the workbench keeps a record of which options it was made from.
 
@@ -13,6 +13,18 @@ When a translation comes out of an AI model, nobody can check where a given word
 Choosing a word of the Norse text opens a panel with every analysis the engine finds: the dictionary headword, the part of speech, and the case, number, gender, tense, mood and person of the form. Each analysis carries its basis. The form may be printed in the dictionary entry itself, or a paradigm rule may have produced it, in which case the panel names the rule and the sections of Sweet's *Icelandic Primer* (1886) or Noreen's *Altisländische Grammatik* (1903) that state it. It may be a compound split into parts the dictionaries list, or it may carry one of the endings poets attach to a word, like *-k* "I", *-a* "not" and *-s* "which". Below the analysis come the English senses from Zoëga (1910) and Cleasby-Vigfusson (1874), each marked with its dictionary.
 
 Each stanza is shown in Finnur Jónsson's 1905 text, and the lines he printed in small type, because he judged them later additions, are marked. Below it are Thorpe's prose (1866), Bellows's verse (1923) with his notes, and the prose of *Corpus Poeticum Boreale* (1883), each under its own numbering, followed by the places where Cleasby-Vigfusson cites the stanza. A literal line is built by rule from the readings currently chosen. The translator's own line is kept in the browser and can be downloaded as JSON together with the Norse line, the readings and senses chosen for it, and the literal line it was written beside.
+
+## Languages, and which one a text is in
+
+The front page of the app takes any passage. You can name its language under From, or leave it on Detect the language, and choose the language to put it into under To. Each language the app works in is listed once, in `engine/languages.js`, with the writing system it uses and the directions it can be translated in. Today that is Old Norse and Modern English. Old Norse goes into English with every reading, every sense and the literal line described above. English goes into Old Norse word by word: for each English word, the app lists the Old Norse words whose definitions in Zoëga use it, the ones it is the whole meaning of first. It does not build an Old Norse sentence.
+
+Detection follows two rules, in `engine/detect.js`, and it shows its evidence with the answer. First it counts every letter by its Unicode writing system, and only a language written in the system with the most letters can be the answer. A text in Greek, Gothic or runic letters is named as such and left there until a language written in them is added. Then, for each language that uses that writing system, it counts the words its lexicon knows. For Old Norse that means a form in the index or a listed spelling variant, and for English a word Zoëga uses in a definition, either as written or as the dictionary form the English inflection rules give. Capitalized words that do not begin a sentence are left out as names, since names keep their form from one language to another (Bellows's English keeps the dwarfs' Norse names). A language is called clear when it knows at least 60% of the words, 20 points more than the next, and at least three words the next one does not know. It is called likely at 40%, 10 points ahead and two words of its own. Anything less is reported as unsure, with the counts, and the reader chooses. These thresholds are conventions of this app, and the tests hold them to the texts in the repository. Every stanza of the Völuspá comes out clearly Old Norse except stanzas 11 and 13, which are lists of dwarf names joined by *ok* and come out unsure. No stanza of Thorpe's or Bellows's English is taken for Old Norse, and only their versions of those same two lists come out unsure. Latin, for which the app has no dictionary, is not claimed for either language.
+
+The browser runs the same engine as the build. The form index has some 450,000 forms, so the build cuts it, and both dictionaries, into small files by the first letters of each word, and the page loads a file the first time the analysis asks for a word in it. A run that asked for anything not yet loaded is discarded and run again once the files have arrived, so the result is always the one the full index gives. The tests check this for every word of the Völuspá, and check that dropping one file changes the result. The first stanza of the poem loads about 0.55 MB, compressed, and later stanzas reuse what is already loaded.
+
+### Adding a language
+
+A new language needs its own folder of rules under `engine/` (Old Norse's is `engine/non/`), its dictionaries parsed into `data/`, an entry in `engine/languages.js` with at least one direction, a `knows(word)` test for detection, and its files for the browser written in `tools/web_data.mjs`. Its tests should include the detection of its own texts and of the translations beside them, as `tests/detect.test.mjs` does for the Völuspá.
 
 ## How the readings are ordered
 
@@ -40,22 +52,23 @@ You need Node.js (it is developed on version 24) and `tar`. From the top of the 
 node tools/fetch_sources.mjs   # download the two dictionaries, checked against their sha512
 node tools/parse_zoega.mjs     # writes data/non/zoega.json
 node tools/parse_cv.mjs        # writes data/non/cv.json
-node tools/build_web.mjs       # writes web/data/voluspa.json and docs/unread-words.txt
+node tools/build_web.mjs       # writes web/data/, web/lib/, web/voluspa/ and docs/unread-words.txt
 node --test tests/*.test.mjs   # run the tests
 ```
 
-The app in `web/` is a static page, and it loads its data with `fetch`, so serve the folder over HTTP to open it, for example with `python3 -m http.server --directory web 8000`, and then visit http://localhost:8000. To see the readings for a single text from the command line, use `node tools/analyze_text.mjs texts/non/voluspa/FJ1905.txt --stanzas 1-4`.
+The app in `web/` is a set of static pages, the translator at `web/index.html` and a page for each prepared text, such as `web/voluspa/index.html`. The build writes about 7,900 data files and a copy of `engine/` into `web/`. They are made from the sources, so they are not committed. The pages load their data with `fetch`, so serve the folder over HTTP to open them, for example with `python3 -m http.server --directory web 8000`, and then visit http://localhost:8000. To see the readings for a single text from the command line, use `node tools/analyze_text.mjs texts/non/voluspa/FJ1905.txt --stanzas 1-4`.
 
 ## Layout
 
 | Folder | What is in it |
 | --- | --- |
-| `engine/non/` | The Old Norse engine: spelling, paradigm rules, the analyzer, the context rules and the stanza reader. Every rule is listed with its citation in `rules.js`. |
-| `engine/en/` | The rules that put a chosen reading into English for the literal line. The build copies this file into `web/lib/`. |
-| `tools/` | Scripts that download and parse the dictionaries, analyze a text and build the web data. |
+| `engine/` | The languages and directions (`languages.js`) and language detection (`detect.js`). The build copies the whole folder into `web/lib/`, and the browser runs it as it is. |
+| `engine/non/` | The Old Norse engine: spelling, paradigm rules, the analyzer, the context rules and the stanza reader, with the shard store the browser uses (`shards.js`). Every rule is listed with its citation in `rules.js`. |
+| `engine/en/` | The rules that put a chosen reading into English for the literal line, and the English word list from Zoëga's definitions (`lexicon.js`). |
+| `tools/` | Scripts that download and parse the dictionaries, analyze a text and build the web data (`build_web.mjs`, with the data files made in `web_data.mjs` and the text pages from `templates/`). |
 | `texts/non/voluspa/` | The base text and the witnesses, each with its provenance in its header, a stanza concordance, and in `ocr/` the raw OCR of Bellows with the scripts that correct it. |
 | `data/non/` | Short hand-made lists with a source given for every entry: three names missing from both dictionaries and four spelling variants. The parsed dictionaries are written here too, but they are not committed. |
-| `web/` | The app. |
+| `web/` | The app: the translator page, the stylesheet and the page scripts in `js/`. |
 | `tests/` | The test suites, run with `node --test`. |
 | `docs/` | [SOURCES.md](docs/SOURCES.md), with the provenance of every source, and the list of unread words. |
 

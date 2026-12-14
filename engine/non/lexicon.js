@@ -74,17 +74,30 @@ export function makeLexicon({ zoega, cv, names, variants }) {
   for (const n of names?.names ?? []) for (const f of n.forms)
     add(f.form, { id: `name:${n.name}`, lemma: n.name, tags: `name.${f.case}.${f.num}`, basis: 'name', rule: 'name', attested: f.attested, g: n.gender });
 
-  const prefixes = entries.filter((e) => e.prefix).map((e) => ({ hw: e.hw, id: e.id, key: key(e.hw.replace(/-$/, '')) }));
-  for (const e of entries) if (['m', 'f', 'n', 'a', 'adv'].includes(e.pos) && e.hw.length > 2) prefixes.push({ hw: e.hw, id: e.id, key: key(e.hw) });
-
+  const prefixes = compoundPrefixes(entries);
   const zById = new Map(entries.map((e) => [e.id, e]));
   const cvById = new Map((cv?.entries ?? []).map((e) => [e.id, e]));
   const namesById = new Map((names?.names ?? []).map((n) => [`name:${n.name}`, n]));
   const analyzeWord = makeAnalyzer({ index, prefixes, variants: variants?.variants ?? [] });
+  const analyzeLine = makeLineAnalyzer(index, analyzeWord);
+  const sensesFor = makeSensesFor({ zById, zByKey, cvByKey, cvById, namesById });
 
-  // Line analysis adds readings that need the neighbouring word: a compound printed
-  // as two words ("gap Ginnunga" = ginnungagap).
-  function analyzeLine(words) {
+  return { index, paradigms, analyzeWord, analyzeLine, sensesFor, zById, cvById, zByKey, cvByKey, namesById, prefixes,
+    variants: variants?.variants ?? [], knows: analyzeWord.knows };
+}
+
+// The first elements a compound may start with: Zoëga's prefixes ("all-") and every
+// noun, adjective and adverb of three letters or more.
+export function compoundPrefixes(entries) {
+  const prefixes = entries.filter((e) => e.prefix).map((e) => ({ hw: e.hw, id: e.id, key: key(e.hw.replace(/-$/, '')) }));
+  for (const e of entries) if (['m', 'f', 'n', 'a', 'adv'].includes(e.pos) && e.hw.length > 2) prefixes.push({ hw: e.hw, id: e.id, key: key(e.hw) });
+  return prefixes;
+}
+
+// Line analysis adds readings that need the neighbouring word: a compound printed
+// as two words ("gap Ginnunga" = ginnungagap).
+export function makeLineAnalyzer(index, analyzeWord) {
+  return function analyzeLine(words) {
     const out = words.map((w) => analyzeWord(w));
     for (let i = 0; i < words.length; i++) for (let j = i + 1; j < words.length; j++) {
       for (const [a, b] of [[words[i], words[j]], [words[j], words[i]]]) {
@@ -97,10 +110,12 @@ export function makeLexicon({ zoega, cv, names, variants }) {
       }
     }
     return out;
-  }
+  };
+}
 
-  // The senses a reading points to, from every dictionary that has the word.
-  function sensesFor(a) {
+// The senses a reading points to, from every dictionary that has the word.
+export function makeSensesFor({ zById, zByKey, cvByKey, cvById, namesById }) {
+  return function sensesFor(a) {
     const out = [];
     const z = zById.get(a.id);
     if (z) out.push({ source: 'Zoëga 1910', entry: z });
@@ -115,9 +130,7 @@ export function makeLexicon({ zoega, cv, names, variants }) {
     const cvSelf = cvById.get(a.id); if (cvSelf && !out.some((x) => x.entry === cvSelf)) out.push({ source: 'Cleasby-Vigfusson 1874', entry: cvSelf });
     const n = namesById.get(a.id); if (n) out.push({ source: 'names list', entry: n });
     return out;
-  }
-
-  return { index, paradigms, analyzeWord, analyzeLine, sensesFor, zById, cvById, zByKey, cvByKey };
+  };
 }
 
 const POS_OF_TAG = { pron: ['pron'], num: ['num', 'a'], noun: ['m', 'f', 'n'], adj: ['a', 'pp'], verb: ['v'], adv: ['adv'], conj: ['conj'], prep: ['prep', 'prp'] };

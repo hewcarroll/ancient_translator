@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}, word by word · Ancient Translator</title>
+<meta name="description" content="{{description}}">
+<link rel="canonical" href="https://hewcarroll.com/translate/{{id}}/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://hewcarroll.com/translate/{{id}}/">
+<meta property="og:title" content="{{title}}, word by word">
+<meta property="og:description" content="{{description}}">
+<link rel="stylesheet" href="../app.css">
+<script type="module" src="../js/text.js"></script>
+</head>
+<body data-text="{{id}}" data-lang="{{lang}}">
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top">
+  <div class="wrap">
+    <p class="kicker"><a href="/">Hew Carroll</a> · <a href="../">Ancient Translator</a></p>
+    <h1><span lang="{{lang}}">{{title}}</span>, word by word</h1>
+    <p class="lede">Every option shown for a word comes from a printed dictionary or grammar, and the app names which one. Rules choose the forms and build a literal line. No AI model is involved. The English line under each verse is written by hand, and the app records which options it was chosen from.</p>
+    <p class="links"><a href="https://github.com/hewcarroll/ancient_translator">Code and data</a> · <a href="#sources">Sources</a> · <a href="#how">How it works</a></p>
+  </div>
+</header>
+
+<main class="wrap" id="main">
+  <nav class="stanzas" aria-label="Stanzas">
+    <button type="button" id="prev" class="nav-btn">← Previous</button>
+    <label for="pick" class="sr">Stanza</label>
+    <select id="pick"></select>
+    <button type="button" id="next" class="nav-btn">Next →</button>
+    <span id="progress" class="muted"></span>
+  </nav>
+
+  <div class="work">
+    <section class="verse" aria-labelledby="st-title">
+      <h2 id="st-title">Stanza</h2>
+      <p class="hint">Choose a word to see every reading the rules allow.</p>
+      <div id="lines"></div>
+      <p id="small-note" class="muted small-note" hidden>Lines in small type are ones Finnur Jónsson printed small: he judged them later additions to the poem.</p>
+    </section>
+
+    <aside class="detail" aria-live="polite" aria-labelledby="w-title">
+      <h2 id="w-title">Word</h2>
+      <div id="detail"><p class="muted">No word chosen yet.</p></div>
+    </aside>
+  </div>
+
+  <section class="witnesses" aria-labelledby="wit-title">
+    <h2 id="wit-title">The older translations</h2>
+    <p class="hint">Public-domain translations, shown as witnesses. When a word is chosen, the words in them that match its dictionary senses are marked.</p>
+    <div id="wit" class="wit-grid"></div>
+    <div id="cvq"></div>
+    <details id="bnotes"><summary>Bellows's notes to this stanza</summary><div id="bnotes-body"></div></details>
+  </section>
+
+  <section class="record" aria-labelledby="rec-title">
+    <h2 id="rec-title">Your lines</h2>
+    <p>Lines you write are kept in this browser only. Each one downloads with the record of how it was made, which holds the Norse line and the rule-built literal line beside it, with the readings and senses chosen.</p>
+    <p class="buttons"><button type="button" id="export">Download my lines (JSON)</button>
+    <label class="file-btn">Load lines from a file<input type="file" id="import" accept="application/json"></label></p>
+    <p id="rec-status" class="muted" role="status"></p>
+  </section>
+
+  <section id="how" class="about" aria-labelledby="how-h">
+    <h2 id="how-h">How it works</h2>
+    <p>The program reads each word of Finnur Jónsson's 1905 text. It looks the word up in a table of every form that the grammar rules generate from two dictionaries, Zoëga's (1910) and Cleasby and Vigfusson's (1874). When the word is a form the dictionary prints, it says so. When a rule made the form, it names the rule and the sections of Sweet's <cite>Icelandic Primer</cite> (1886) and Noreen's <cite>Altisländische Grammatik</cite> (1903) that state it. It also tries the endings poets attach, like <i>-k</i> "I", <i>-a</i> "not" and <i>-s</i> "which". When it uses one, it says which. It does not choose among the readings it finds. The literal line puts the first sense of each chosen reading into English, using rules that can be read in the code.</p>
+  </section>
+
+  <section id="sources" class="about" aria-labelledby="src-h">
+    <h2 id="src-h">Sources</h2>
+    <ul id="src-list"></ul>
+    <p class="muted">Both dictionaries are used in the digitizations by Sampo Silvennoinen, under the MIT License. See <a href="../NOTICE.txt">NOTICE.txt</a> for the license and for the public-domain status of every work above.</p>
+  </section>
+</main>
+<footer class="foot"><div class="wrap"><p class="muted" id="built"></p></div></footer>
+</body>
+</html>

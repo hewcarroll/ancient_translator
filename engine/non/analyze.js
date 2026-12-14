@@ -42,14 +42,21 @@ const ENCLITICS = [
     ok: (a) => has(a, /^pron|^adv|^indecl/) || /^(þar|þá|þaðan|hvar|svá|sem)$/.test(a.lemma) },
 ];
 
-export function makeAnalyzer({ index, prefixes = [], variants = [] }) {
+// The match key with vowel length ignored (step 4): á = a, œ = ö, æ = a.
+export const lengthlessKey = (s) => key(s).normalize('NFD').replace(/[\u0301]/g, '').normalize('NFC').replace(/œ/g, 'ö').replace(/æ/g, 'a');
+
+// index: anything with get(key) -> readings (a Map in Node; the browser's shard store).
+// lengthless: get(lengthlessKey) -> readings; built from the index when not given.
+export function makeAnalyzer({ index, prefixes = [], variants = [], lengthless = null }) {
   const variantOf = new Map(variants.map((v) => [key(v.written), v]));
   const look = (w) => index.get(key(w)) ?? [];
-  const lengthless = new Map();
-  const strip = (s) => key(s).normalize('NFD').replace(/[́]/g, '').normalize('NFC').replace(/œ/g, 'ö').replace(/æ/g, 'a');
-  for (const [k, list] of index) { const s = strip(k); if (!lengthless.has(s)) lengthless.set(s, []); lengthless.get(s).push(...list); }
+  const strip = lengthlessKey;
+  if (!lengthless) {
+    lengthless = new Map();
+    for (const [k, list] of index) { const s = strip(k); if (!lengthless.has(s)) lengthless.set(s, []); lengthless.get(s).push(...list); }
+  }
 
-  return function analyze(word) {
+  function analyze(word) {
     const out = [];
     const seen = new Set();
     const push = (a, via) => {
@@ -76,5 +83,9 @@ export function makeAnalyzer({ index, prefixes = [], variants = [] }) {
     if (!out.length) for (const a of lengthless.get(strip(word)) ?? [])
       push(a, [{ rule: 'spelling.length', note: 'matches only if vowel length is ignored' }]);
     return out;
-  };
+  }
+  // For language detection: is the word, as written or as a listed spelling variant,
+  // a form in the index? No enclitic, compound or length-blind match counts.
+  analyze.knows = (word) => look(word).length > 0 || (variantOf.has(key(word)) && look(variantOf.get(key(word)).standard).length > 0);
+  return analyze;
 }

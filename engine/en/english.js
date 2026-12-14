@@ -2,7 +2,7 @@
 // person, number, tense and case the Norse form carries. No model, no guessing:
 // every change made to the gloss is listed in `steps` so the app can show it.
 
-const IRREGULAR = {
+export const IRREGULAR = {
   // verb: [past, past participle]
   be: ['was', 'been'], have: ['had', 'had'], do: ['did', 'done'], go: ['went', 'gone'], come: ['came', 'come'],
   see: ['saw', 'seen'], give: ['gave', 'given'], take: ['took', 'taken'], make: ['made', 'made'], know: ['knew', 'known'],
@@ -32,7 +32,7 @@ const IRREGULAR = {
   understand: ['understood', 'understood'], withstand: ['withstood', 'withstood'], overcome: ['overcame', 'overcome'],
   shape: ['shaped', 'shaped'], can: ['could', 'could'], shall: ['should', 'should'], will: ['would', 'would'], may: ['might', 'might'],
 };
-const PLURAL = { man: 'men', woman: 'women', child: 'children', foot: 'feet', tooth: 'teeth', goose: 'geese', mouse: 'mice',
+export const PLURAL = { man: 'men', woman: 'women', child: 'children', foot: 'feet', tooth: 'teeth', goose: 'geese', mouse: 'mice',
   ox: 'oxen', louse: 'lice', person: 'people', sheep: 'sheep', deer: 'deer', swine: 'swine', men: 'men', people: 'people',
   wolf: 'wolves', life: 'lives', leaf: 'leaves', knife: 'knives', wife: 'wives', half: 'halves', self: 'selves', elf: 'elves',
   thief: 'thieves', loaf: 'loaves', calf: 'calves', shelf: 'shelves', sheaf: 'sheaves', staff: 'staves' };
@@ -58,6 +58,17 @@ export function third(v) {
   if (/(s|x|z|ch|sh|o)$/.test(v)) return v + 'es';
   if (/[^aeiou]y$/.test(v)) return v.slice(0, -1) + 'ies';
   return v + 's';
+}
+
+// Zoëga gives several English words for one sense ("silence, hearing"); each is a
+// choice of its own. A verb's "to" carries over ("to ask, beg" -> "to beg").
+export function alternatives(en) {
+  const out = []; let depth = 0, cur = '';
+  for (const ch of en) { if (ch === '(') depth++; if (ch === ')') depth--; if (depth === 0 && (ch === ',' || ch === ';')) { out.push(cur); cur = ''; } else cur += ch; }
+  out.push(cur);
+  const alts = out.map((x) => x.trim()).filter(Boolean);
+  if (alts[0]?.startsWith('to ')) return alts.map((a) => (a.startsWith('to ') ? a : 'to ' + a));
+  return alts;
 }
 
 // The first plain alternative of a gloss: "to ask, beg a thing of one" -> "ask".

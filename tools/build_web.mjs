@@ -1,34 +1,54 @@
 #!/usr/bin/env node
-// Build the app's data for one text: every word's readings, the dictionary entries
-// they point to, the rules they used, and the witness translations, all as one
-// static JSON file. The browser does no analysis of its own beyond choosing among
-// these readings and putting the chosen gloss into English (engine/en/english.js).
+// Build everything the app serves into web/:
 //
-//   node tools/build_web.mjs            -> web/data/voluspa.json, web/lib/*.js
+//   web/data/languages.json        the languages, directions and prepared texts, and the build's version
+//   web/data/non/meta.json         Old Norse: rule texts, tag tables, compound prefixes, variants, names
+//   web/data/non/forms/<s>.json    the form index, in shards (engine/non/shards.js)
+//   web/data/non/entries/<s>.json  Zoëga and Cleasby-Vigfusson entries, in the same shards
+//   web/data/en/meta.json          English: the list of shards
+//   web/data/en/words/<s>.json     English words from Zoëga's definitions, with the entries that use them
+//   web/data/texts/voluspa.json    the prepared Völuspá: readings, witnesses, quotations
+//   web/voluspa/index.html         the page for each prepared text, from tools/templates/text.html
+//   web/lib/                       a copy of engine/, which the browser runs as it is
+//   web/NOTICE.txt                 the notice the dictionary data carries
+//
+//   node tools/build_web.mjs
 
-import { readFileSync, writeFileSync, mkdirSync, copyFileSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, copyFileSync, rmSync, readdirSync, statSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { loadEngine, readStanzas } from './analyze_text.mjs';
 import { makeStanzaReader } from '../engine/non/stanza.js';
-import { RULES } from '../engine/non/rules.js';
+import { presentStanza } from '../engine/non/present.js';
+import { LANGUAGES, DIRECTIONS } from '../engine/languages.js';
+import { oldNorseFiles, englishFiles } from './web_data.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+const WEB = join(ROOT, 'web');
 const T = join(ROOT, 'texts/non/voluspa');
 
-// Dictionary markup -> segments the browser builds with text nodes only.
-function segments(html) {
-  const out = [];
-  let mode = '';
-  for (const part of html.split(/(<\/?(?:i|strong)>)/)) {
-    if (part === '<i>') mode = 'i'; else if (part === '<strong>') mode = 'b';
-    else if (part === '</i>' || part === '</strong>') mode = '';
-    else if (part) out.push([mode, part.replace(/<[^>]+>/g, '')]);
-  }
-  return out;
+const hash = createHash('sha256');
+let files = 0, bytes = 0;
+function emit(rel, obj) {
+  const s = JSON.stringify(obj);
+  mkdirSync(dirname(join(WEB, rel)), { recursive: true });
+  writeFileSync(join(WEB, rel), s);
+  hash.update(rel).update(s);
+  files++; bytes += s.length;
 }
 
+rmSync(join(WEB, 'data'), { recursive: true, force: true });
+rmSync(join(WEB, 'lib'), { recursive: true, force: true });
+rmSync(join(WEB, 'voluspa'), { recursive: true, force: true });
+
+const eng = loadEngine();
+
+// ---- Old Norse and English: the index and the dictionaries, in shards (tools/web_data.mjs)
+for (const [rel, obj] of [...oldNorseFiles(eng), ...englishFiles(eng)]) emit(rel, obj);
+
+// ---- The prepared Völuspá ---------------------------------------------------------------
 function readWitness(file) {
   const out = new Map(); let cur = null;
   for (const line of readFileSync(join(T, file), 'utf8').split('\n')) {
@@ -51,7 +71,6 @@ function readSmallType(file) {
   return out;
 }
 
-const eng = loadEngine();
 const stanzas = readStanzas(join(T, 'FJ1905.txt'));
 const marks = readSmallType(join(T, 'FJ1905.txt'));
 const bellows = readWitness('EN_Bellows1923.txt');
@@ -63,48 +82,22 @@ const conc = new Map(readFileSync(join(T, 'concordance.tsv'), 'utf8').trim().spl
 const nums = (cell) => (cell ?? '').replace(/\([^)]*\)/g, '').match(/\d+/g) ?? [];
 
 const reader = makeStanzaReader(eng, { poem: 'Vsp.', stanzas, sameNumbersTo: 8 });
-
 const entries = {};
-function keepEntry(src, e) {
-  if (entries[e.id]) return;
-  if (src.startsWith('Zoëga')) {
-    entries[e.id] = { source: src, hw: e.hw, hom: e.hom, pos: e.posPrinted, forms: e.forms,
-      senses: (e.senses ?? []).map((s) => ({ n: s.n, glosses: (s.glosses ?? []).map((g) => (g.label ? { en: g.en, label: g.label } : { en: g.en })),
-        phrases: s.phrases, frames: s.frames?.map((f) => f.on) })),
-      raw: segments(e.raw) };
-  } else if (src.startsWith('Cleasby')) {
-    entries[e.id] = { source: src, hw: e.printed, pos: e.grammar, glosses: e.glosses ?? [], poems: (e.poems ?? []).filter((p) => p.abbr === 'Vsp.'),
-      raw: segments(e.raw.length > 6000 ? e.raw.slice(0, 6000) + ' …' : e.raw) };
-  } else {
-    entries[e.id ?? `name:${e.name}`] = { source: src, hw: e.name, gloss: e.gloss, note: e.note, forms: e.forms };
-  }
-}
-
 const out = [];
 for (const st of stanzas) {
   const mk = marks.get(st.n) ?? [];
-  const { lines: read, cvQuotes } = reader.read(st.n, st.lines);
-  const lines = st.lines.map((text, li) => {
-    const { toks, readings: all } = read[li];
-    return { text, small: mk[li]?.small || undefined, refrain: mk[li]?.refrain || undefined, tokens: toks.map((t, ti) => {
-      const readings = all[ti].map((r) => {
-        const senses = eng.sensesFor(r);
-        for (const s of senses) keepEntry(s.source, s.entry);
-        return { id: r.id, lemma: r.lemma, tags: r.tags, basis: r.basis, rule: r.rule, via: r.via, attested: r.attested, note: r.note,
-          head: r.head, why: r.why, role: r.role, score: r.score, senses: senses.map((s) => s.entry.id ?? `name:${s.entry.name}`) };
-      });
-      return { text: t.text, start: t.start, end: t.end, readings };
-    }) };
-  });
+  const read = reader.read(st.n, st.lines);
+  const shown = presentStanza(eng, st.n, read, st.lines, entries, { poem: 'Vsp.' });
+  shown.lines.forEach((l, li) => { if (mk[li]?.small) l.small = true; if (mk[li]?.refrain) l.refrain = true; });
   const c = conc.get(String(st.n)) ?? {};
   const pick = (map, cell) => nums(cell).map((n) => ({ n, lines: map.get(n) ?? [] })).filter((x) => x.lines.length);
-  out.push({ n: st.n, lines,
+  out.push({ ...shown,
     witnesses: {
       thorpe: pick(thorpe, c.thorpe), bellows: pick(bellows, c.bellows),
       cpb: cpb.has(String(st.n)) ? [{ n: c.cpb, lines: cpb.get(String(st.n)) }] : [],
     },
     bellowsNotes: pick(bellowsNotes, c.bellows), concordanceNote: c.note || undefined,
-    cvQuotes });
+    cvQuotes: read.cvQuotes });
 }
 
 let commit = 'uncommitted';
@@ -114,35 +107,52 @@ try {
   const changed = execFileSync('git', ['-C', ROOT, 'status', '--porcelain', '--', 'engine', 'tools', 'data', 'texts']).toString().trim();
   if (changed) commit += ' with uncommitted changes';
 } catch {}
+const built = new Date().toISOString().slice(0, 10);
 
-const data = {
-  meta: {
-    title: 'Völuspá', language: 'Old Norse', built: new Date().toISOString().slice(0, 10), engine: commit,
-    base: 'Finnur Jónsson, Sæmundar-Edda. Eddukvæði (Reykjavík, 1905), pp. 1–19, transcribed from the page images.',
-    witnesses: {
-      thorpe: 'Benjamin Thorpe, Edda Sæmundar hinns Fróða (London, 1866). Prose. His stanza numbers.',
-      bellows: 'Henry Adams Bellows, The Poetic Edda (New York, 1923). Verse. His stanza numbers.',
-      cpb: 'Gudbrand Vigfusson and F. York Powell, Corpus Poeticum Boreale (Oxford, 1883). Prose, its own reordered text; aligned by hand for stanzas 1–8 so far.',
-    },
-    dictionaries: {
-      'Zoëga 1910': 'Geir T. Zoëga, A Concise Dictionary of Old Icelandic (Oxford, 1910).',
-      'Cleasby-Vigfusson 1874': 'Richard Cleasby and Gudbrand Vigfusson, An Icelandic-English Dictionary (Oxford, 1874).',
-    },
-    grammars: {
-      'Sweet 1886': 'Henry Sweet, An Icelandic Primer (Oxford, 1886).',
-      'Noreen 1903': 'Adolf Noreen, Altisländische und altnorwegische Grammatik, 3rd ed. (Halle, 1903).',
-    },
+const meta = {
+  id: 'voluspa', lang: 'non', title: 'Völuspá', language: 'Old Norse', built, engine: commit,
+  base: 'Finnur Jónsson, Sæmundar-Edda. Eddukvæði (Reykjavík, 1905), pp. 1–19, transcribed from the page images.',
+  witnesses: {
+    thorpe: 'Benjamin Thorpe, Edda Sæmundar hinns Fróða (London, 1866). Prose. His stanza numbers.',
+    bellows: 'Henry Adams Bellows, The Poetic Edda (New York, 1923). Verse. His stanza numbers.',
+    cpb: 'Gudbrand Vigfusson and F. York Powell, Corpus Poeticum Boreale (Oxford, 1883). Prose, its own reordered text; aligned by hand for stanzas 1–8 so far.',
   },
-  rules: RULES, stanzas: out, entries,
 };
-mkdirSync(join(ROOT, 'web/data'), { recursive: true });
-mkdirSync(join(ROOT, 'web/lib'), { recursive: true });
-writeFileSync(join(ROOT, 'web/data/voluspa.json'), JSON.stringify(data));
-copyFileSync(join(ROOT, 'engine/en/english.js'), join(ROOT, 'web/lib/english.js'));
+emit('data/texts/voluspa.json', { meta, stanzas: out, entries });
+
+// ---- The registry, last: its version names everything above ------------------------------
+const version = hash.digest('hex').slice(0, 12);
+writeFileSync(join(WEB, 'data/languages.json'), JSON.stringify({
+  version, built, engine: commit, languages: LANGUAGES, directions: DIRECTIONS,
+  texts: [{ id: 'voluspa', lang: 'non', title: 'Völuspá', about: 'The Prophecy of the Seeress, in Finnur Jónsson’s text of 1905, with three public-domain translations beside it.', stanzas: out.length }],
+}));
+
+// ---- A page for each prepared text, from tools/templates/text.html ------------------------
+// The template's "How it works" describes the Völuspá's edition; a second text will need its own.
+const esc = (x) => x.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+for (const t of [{ id: 'voluspa', lang: 'non', title: 'Völuspá',
+  description: 'The Völuspá in Old Norse, word by word, with every reading the grammar rules allow and every sense the public-domain dictionaries print. Three older translations stand beside it.' }]) {
+  const page = readFileSync(join(ROOT, 'tools/templates/text.html'), 'utf8').replace(/\{\{(\w+)\}\}/g, (m, k) => esc(t[k] ?? m));
+  if (/\{\{\w+\}\}/.test(page)) throw new Error(`text page ${t.id}: a slot is not filled`);
+  mkdirSync(join(WEB, t.id), { recursive: true });
+  writeFileSync(join(WEB, t.id, 'index.html'), page);
+}
+
+// ---- The engine, for the browser ----------------------------------------------------------
+function copyTree(from, to) {
+  mkdirSync(to, { recursive: true });
+  for (const f of readdirSync(from)) {
+    const p = join(from, f);
+    if (statSync(p).isDirectory()) copyTree(p, join(to, f));
+    else if (f.endsWith('.js')) copyFileSync(p, join(to, f));
+  }
+}
+copyTree(join(ROOT, 'engine'), join(WEB, 'lib'));
 // The web data holds entries derived from MIT-licensed digitizations: their notice goes with it.
-copyFileSync(join(ROOT, 'NOTICE.md'), join(ROOT, 'web/NOTICE.txt'));
+copyFileSync(join(ROOT, 'NOTICE.md'), join(WEB, 'NOTICE.txt'));
+
 const n = out.reduce((a, s) => a + s.lines.reduce((b, l) => b + l.tokens.length, 0), 0);
 const none = out.flatMap((s) => s.lines.flatMap((l) => l.tokens.filter((t) => !t.readings.length).map((t) => `${s.n}: ${t.text}`)));
-console.log(`${out.length} stanzas, ${n} words, ${Object.keys(entries).length} dictionary entries; ` +
-  `${(JSON.stringify(data).length / 1e6).toFixed(1)} MB; words with no reading: ${none.length}`);
+console.log(`Völuspá: ${out.length} stanzas, ${n} words, ${Object.keys(entries).length} dictionary entries; words with no reading: ${none.length}`);
+console.log(`${files} data files, ${(bytes / 1e6).toFixed(1)} MB before compression; version ${version}`);
 writeFileSync(join(ROOT, 'docs/unread-words.txt'), none.join('\n') + '\n');

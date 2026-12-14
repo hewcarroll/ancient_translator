@@ -104,3 +104,33 @@ mark { background: var(--mark); color: var(--mark-ink); padding: 0 1px; }
 .record, .about { padding: 20px 0; border-top: 1px solid var(--line); max-width: 75ch; }
 .buttons { display: flex; gap: 12px; flex-wrap: wrap; }
 .foot { background: var(--band); border-top: 1px solid var(--line); padding: 16px 0; margin-top: 24px; }
+
+/* The skip link, shown when it has focus. */
+.skip { position: absolute; left: 12px; top: -60px; z-index: 10; background: var(--bg); color: var(--link); padding: 8px 12px;
+  border: 1px solid var(--accent); border-radius: 6px; }
+.skip:focus { top: 12px; }
+
+/* The translate form. */
+.ask { padding: 24px 0 8px; max-width: 900px; }
+.pick-row { display: flex; gap: 24px; flex-wrap: wrap; }
+.field { margin: 0 0 12px; }
+.field label { display: block; font-weight: 600; font-size: .95rem; margin-bottom: 4px; }
+textarea { width: 100%; font: 1.1rem/1.5 var(--norse); color: var(--ink); background: var(--surface); border: 1px solid var(--line);
+  border-radius: 6px; padding: 10px 12px; resize: vertical; }
+textarea:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+button.primary { background: var(--accent); color: var(--on-accent); border-color: var(--accent); font-weight: 600; }
+button:disabled { opacity: .6; cursor: default; }
+.status { min-height: 1.5em; color: var(--text-2); }
+.error { color: var(--warn); }
+
+/* Typed text: each paragraph is one block of lines. */
+.para { padding-bottom: 12px; margin-bottom: 12px; border-bottom: 1px solid var(--line); }
+.english { font-size: 1.15rem; margin: 0 0 4px; }
+.en-group { border-top: 1px solid var(--line); padding: 8px 0; }
+.en-group h3 { font-size: 1rem; }
+.options { padding-left: 1.4rem; margin: 6px 0; }
+.options li { margin: 3px 0; }
+.options .gloss { color: var(--text-2); }
+.options .part .lemma { font-weight: 600; }
+.more { margin: 4px 0 8px; }
+.about h3 { margin-top: 1.2rem; }
