@@ -1,0 +1,77 @@
+{
+ "about": "Proper names that neither Zoëga (1910) nor Cleasby-Vigfusson (1874) gives as a headword. Each form listed is attested in the source named beside it; nothing is generated. Glosses quote a public-domain witness.",
+ "names": [
+  {
+   "name": "Heimdallr",
+   "gender": "m",
+   "forms": [
+    {
+     "form": "Heimdallr",
+     "case": "nom",
+     "num": "sg"
+    },
+    {
+     "form": "Heimdallar",
+     "case": "gen",
+     "num": "sg",
+     "attested": "Völuspá 1 (Finnur Jónsson 1905)"
+    },
+    {
+     "form": "Heimdalar",
+     "case": "gen",
+     "num": "sg",
+     "attested": "Cleasby-Vigfusson s.v. mögr, quoting Vsp. 1"
+    }
+   ],
+   "gloss": [
+    {
+     "en": "Heimdall: the watchman of the gods",
+     "source": "Bellows 1923, note to stanza 1"
+    }
+   ]
+  },
+  {
+   "name": "Ymir",
+   "gender": "m",
+   "forms": [
+    {
+     "form": "Ymir",
+     "case": "nom",
+     "num": "sg",
+     "attested": "Völuspá 3 (Finnur Jónsson 1905)"
+    }
+   ],
+   "gloss": [
+    {
+     "en": "Ymir: the giant out of whose body the gods made the world",
+     "source": "Bellows 1923, note to stanza 3"
+    }
+   ]
+  },
+  {
+   "name": "Borr",
+   "gender": "m",
+   "forms": [
+    {
+     "form": "Bors",
+     "case": "gen",
+     "num": "sg",
+     "attested": "Völuspá 4 (Finnur Jónsson 1905)"
+    },
+    {
+     "form": "Börs",
+     "case": "gen",
+     "num": "sg",
+     "attested": "Cleasby-Vigfusson s.v. yppa, quoting Vsp. 4"
+    }
+   ],
+   "gloss": [
+    {
+     "en": "Bur's sons: Othin, Vili, and Ve",
+     "source": "Bellows 1923, note to stanza 4"
+    }
+   ],
+   "note": "The nominative is not attested in these sources; Borr is the normalized form of the genitive Bors. Bellows writes Bur. Zoëga and Cleasby-Vigfusson have burr, a poetic word for 'son'."
+  }
+ ]
+}

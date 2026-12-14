@@ -1,0 +1,25 @@
+{
+  "about": "Spellings an edition prints for a word the dictionaries list under another form. Each pair is stated in the source named; the analyzer reads the written form as the standard one and says so.",
+  "variants": [
+    {
+      "written": "fyr",
+      "standard": "fyrir",
+      "source": "Cleasby-Vigfusson s.v. fyrir: \"in a few MSS. it is written as a monosyllable fyr ... in Kb. (Sæm.-Edda) occurs fyr telia, Vsp. 1\""
+    },
+    {
+      "written": "ept",
+      "standard": "eptir",
+      "source": "Cleasby-Vigfusson s.v. fyrir: \"fyr and fyrir stand to one another in the same relation as ept to eptir, und to undir\""
+    },
+    {
+      "written": "und",
+      "standard": "undir",
+      "source": "Cleasby-Vigfusson s.v. fyrir: \"fyr and fyrir stand to one another in the same relation as ept to eptir, und to undir\""
+    },
+    {
+      "written": "framm",
+      "standard": "fram",
+      "source": "Cleasby-Vigfusson s.v. fram: \"proncd. with a double m = framm; and that such was the case in olden times may be seen from Fms. vi. 385\""
+    }
+  ]
+}
