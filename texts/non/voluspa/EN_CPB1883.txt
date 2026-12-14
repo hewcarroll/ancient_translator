@@ -1,0 +1,49 @@
+# Volo-spa, The Sibyl's Prophecy, in Gudbrand Vigfusson and F. York Powell, Corpus Poeticum Boreale,
+# vol. 1 (Oxford: Clarendon, 1883), pp. 193-202. Scan: archive.org/details/corpuspoeticumbo01guuoft.
+# Vigfusson d. 1889, Powell d. 1904; public domain.
+#
+# CPB prints its OWN reconstructed text: lines renumbered, passages moved (to follow Snorri's
+# quotations), the dwarf, Norn and valkyrie name-lists cut out to p. 79, and emendations from the
+# Wormianus MS of Snorra Edda (W). Its English is running prose. So the excerpts below are aligned
+# BY HAND to Finnur Jonsson's stanzas, and keyed by FJ stanza number.
+# Square brackets inside the English are CPB's own glosses. Read from the page images.
+# Apparatus = CPB's footnotes giving manuscript readings (R = Codex Regius, H = Hauksbok,
+# W = Wormianus); quoted as printed, with OCR checked against the image.
+
+## 1
+CPB lines 1-4.
+For a hearing I pray all Holy Beings [Gods], and the sons of Heimdall high and low [all men]. Thou O Wal-Father [Woden] wouldst have me set forth in order the histories of men as far back as I remember.
+Apparatus: 1. Helgar] add. H; om. R. 3. viltu at ek vafǫðrs vel fram t., H. 4. ek] add. H.
+
+## 2
+CPB lines 5-8.
+I remember the Giants born of yore, who bred me up long ago. I remember nine Worlds, nine Sibyls, a glorious Judge beneath the earth.
+Apparatus: 7. íviðjor] H; íviði, R. 8. miǫtvið, H; miotuiþ, R.  (CPB's text prints "Miatuð," i.e. it emends to mjötuðr, "judge.")
+
+## 3
+CPB lines 9-12.
+In the beginning, when naught was, there was neither sand nor sea nor the cold waves, nor was earth to be seen nor heaven above. There was a Yawning Chasm [chaos], but grass nowhere,
+Apparatus: 9. W; þar es Ymir bygði, R, H.  (CPB's line 9 is W's "Ár vas alda þat-es ekki vas.")  12. ekki] H, W; hvergi, R.
+
+## 4
+CPB lines 13-16.
+ere that the sons of Bor, who made the blessed earth, raised the flat ground. Then the Sun shone forth from the south on the dwelling-stones, and the fields were mantled with green herbs.
+
+## 5
+CPB lines 17-21.
+The Sun from the south, with the moon her fellow, cast her right hand on the edge of Heaven [entered the gates of the horizon]. The Sun knew not her inn, nor the Moon his dominion, nor the Stars their place.
+Apparatus: 18. iodur, H; iodyr, R. 20. W; R transposes ll. 20 and 21.
+
+## 6
+CPB lines 22-26.
+Then all the Powers, the most high Gods, assembled to their judgment-seats and took counsel together, giving names to Night and the New Moons [phases of Moons]: they called Morningtide and Midday, Afternoon and Eventide by their names, for the counting of seasons.
+
+## 7
+CPB lines 27-30.
+The Anses met on Ida-plain, and raised high places and temples, setting forges, and fashioning treasures, shaping tongs and making tools.
+Apparatus: 28. afls kostoðo allz freistoðo, H, which om. l. 28.
+
+## 8
+CPB lines 31-34.
+They played at tables in the court and were happy, they lacked not gold till there came three most loathsome Titan maids from Giant-land.
+Apparatus: 32. vettugis] H; vettergis, R.

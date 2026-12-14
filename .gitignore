@@ -1,0 +1,7 @@
+sources/
+node_modules/
+private/
+*.log
+# Parsed dictionaries: rebuilt from sources/ by tools/parse_zoega.mjs and tools/parse_cv.mjs.
+data/non/zoega.json
+data/non/cv.json
