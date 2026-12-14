@@ -65,7 +65,7 @@ Hew Carroll's own English translation, the one his books print, is not in this r
 
 ## How the code was written
 
-The code was written by Claude, an AI coding assistant, working under Hew Carroll's direction, and the commit history records this. The program it produced is the rule system described above, with no model inside it, and its output can be checked against the printed sources it cites.
+The code was co-developed with AI and manually reviewed by a human, and the commits note the AI's part. The program itself is the rule system described above, with no model inside it, and its output can be checked against the printed sources it cites.
 
 ## License
 
