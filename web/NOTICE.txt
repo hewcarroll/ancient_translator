@@ -1,6 +1,6 @@
 # Notices
 
-The code in this repository is Copyright (c) 2026 Hew Carroll and is released under the MIT License in [LICENSE](LICENSE).
+The code in this repository is Copyright (c) 2026 Hew Carroll and is released under the MIT License in [LICENSE](https://github.com/hewcarroll/ancient_translator/blob/main/LICENSE).
 
 ## Dictionary data
 
@@ -39,7 +39,7 @@ SOFTWARE.
 
 ## Public-domain works
 
-Every printed work the project draws on meets two tests: it was published in 1930 or earlier, and its author or editor died before 1956. A work that meets both is in the public domain in the United States and in countries where copyright lasts for the author's life plus 70 years. [docs/SOURCES.md](docs/SOURCES.md) gives the scan and the pages used for each.
+Every printed work the project draws on meets two tests: it was published in 1930 or earlier, and its author or editor died before 1956. A work that meets both is in the public domain in the United States and in countries where copyright lasts for the author's life plus 70 years. [docs/SOURCES.md](https://github.com/hewcarroll/ancient_translator/blob/main/docs/SOURCES.md) gives the scan and the pages used for each.
 
 | Work | Published | Author or editor died | Used for |
 | --- | --- | --- | --- |
