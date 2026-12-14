@@ -159,6 +159,8 @@ button.tab { border: 0; border-radius: 0; background: none; padding: 14px 16px 1
   border-bottom: 2px solid transparent; white-space: nowrap; }
 button.tab:hover { background: var(--surface); border-color: transparent; }
 button.tab[aria-pressed="true"] { color: var(--accent); border-bottom-color: var(--accent); }
+/* The tab row clips what overflows it, so the focus ring is drawn inside the tab. */
+button.tab:focus-visible, button.lang:focus-visible, button.alt:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; }
 button.chev, button.swap, button.icon { border: 0; background: none; border-radius: 50%; width: 40px; height: 40px; padding: 0;
   display: inline-grid; place-items: center; color: var(--text-2); flex: none; }
 button.chev:hover, button.swap:hover, button.icon:hover { background: var(--surface); }
