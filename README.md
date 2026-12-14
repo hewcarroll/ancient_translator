@@ -24,7 +24,7 @@ The browser runs the same engine as the build. The form index has some 450,000 f
 
 ### Adding a language
 
-A new language needs its own folder of rules under `engine/` (Old Norse's is `engine/non/`), its dictionaries parsed into `data/`, an entry in `engine/languages.js` with at least one direction, a `knows(word)` test for detection, and its files for the browser written in `tools/web_data.mjs`. Its tests should include the detection of its own texts and of the translations beside them, as `tests/detect.test.mjs` does for the Völuspá.
+A new language needs its own folder of rules under `engine/` (Old Norse's is `engine/non/`), its dictionaries parsed into `data/`, an entry in `engine/languages.js` with at least one direction, a `knows(word)` test for detection, and its files for the browser written in `tools/web_data.mjs`. Its tests should include the detection of its own texts and of the translations beside them, as `tests/detect.test.mjs` does for the Völuspá. The dictionaries a new language may draw on are listed in [docs/DICTIONARIES.md](docs/DICTIONARIES.md), with the public-domain or license status of each and the evidence for it, and a dictionary should only be imported once its record there is verified.
 
 ## How the readings are ordered
 
@@ -67,10 +67,11 @@ The app in `web/` is a set of static pages, the translator at `web/index.html` a
 | `engine/en/` | The rules that put a chosen reading into English for the literal line, and the English word list from Zoëga's definitions (`lexicon.js`). |
 | `tools/` | Scripts that download and parse the dictionaries, analyze a text and build the web data (`build_web.mjs`, with the data files made in `web_data.mjs` and the text pages from `templates/`). |
 | `texts/non/voluspa/` | The base text and the witnesses, each with its provenance in its header, a stanza concordance, and in `ocr/` the raw OCR of Bellows with the scripts that correct it. |
+| `data/catalog/` | The dictionary catalog as JSON, one record for each dictionary with its status and the evidence for it. `tools/catalog_dictionaries.mjs` builds it, and the Markdown version in `docs/`, from research files that are not committed. |
 | `data/non/` | Short hand-made lists with a source given for every entry: three names missing from both dictionaries and four spelling variants. The parsed dictionaries are written here too, but they are not committed. |
 | `web/` | The app: the translator page, the stylesheet and the page scripts in `js/`. |
 | `tests/` | The test suites, run with `node --test`. |
-| `docs/` | [SOURCES.md](docs/SOURCES.md), with the provenance of every source, and the list of unread words. |
+| `docs/` | [SOURCES.md](docs/SOURCES.md), with the provenance of every source, [DICTIONARIES.md](docs/DICTIONARIES.md), the catalog of dictionaries for the languages still to come, and the list of unread words. |
 
 ## The translation itself
 
