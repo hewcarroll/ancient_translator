@@ -130,9 +130,14 @@ writeFileSync(join(WEB, 'data/languages.json'), JSON.stringify({
 // ---- A page for each prepared text, from tools/templates/text.html ------------------------
 // The template's "How it works" describes the Völuspá's edition; a second text will need its own.
 const esc = (x) => x.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
-for (const t of [{ id: 'voluspa', lang: 'non', title: 'Völuspá',
-  description: 'The Völuspá in Old Norse, word by word, with every reading the grammar rules allow and every sense the public-domain dictionaries print. Three older translations stand beside it.' }]) {
-  const page = readFileSync(join(ROOT, 'tools/templates/text.html'), 'utf8').replace(/\{\{(\w+)\}\}/g, (m, k) => esc(t[k] ?? m));
+const TEXTS = [{ id: 'voluspa', lang: 'non', title: 'Völuspá',
+  description: 'The Völuspá in Old Norse, word by word, with every reading the grammar rules allow and every sense the public-domain dictionaries print. Three older translations stand beside it.' }];
+for (const t of TEXTS) {
+  // The mode tabs: the translator, then every prepared text, this one marked as the page.
+  const modes = ['<li><a href="../">Text</a></li>', ...TEXTS.map((x) =>
+    `<li><a href="../${x.id}/" lang="${x.lang}"${x.id === t.id ? ' aria-current="page"' : ''}>${esc(x.title)}</a></li>`)].join('\n    ');
+  const page = readFileSync(join(ROOT, 'tools/templates/text.html'), 'utf8').replace('{{modes}}', modes)
+    .replace(/\{\{(\w+)\}\}/g, (m, k) => esc(t[k] ?? m));
   if (/\{\{\w+\}\}/.test(page)) throw new Error(`text page ${t.id}: a slot is not filled`);
   mkdirSync(join(WEB, t.id), { recursive: true });
   writeFileSync(join(WEB, t.id, 'index.html'), page);

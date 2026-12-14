@@ -20,16 +20,25 @@
 </head>
 <body data-text="{{id}}" data-lang="{{lang}}">
 <a class="skip" href="#main">Skip to the text</a>
-<header class="top">
-  <div class="wrap">
-    <p class="kicker"><a href="/">Hew Carroll</a> · <a href="../">Ancient Translator</a></p>
-    <h1><span lang="{{lang}}">{{title}}</span>, word by word</h1>
-    <p class="lede">Every option shown for a word comes from a printed dictionary or grammar, and the app names which one. Rules choose the forms and build a literal line. No AI model is involved. The English line under each verse is written by hand, and the app records which options it was chosen from.</p>
-    <p class="links"><a href="https://github.com/hewcarroll/ancient_translator">Code and data</a> · <a href="#sources">Sources</a> · <a href="#how">How it works</a></p>
+<header class="appbar">
+  <div class="bar">
+    <p class="brand"><a href="../"><span class="mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3v18M8 4l8 5M8 10l8 5"/></svg></span>Ancient Translator</a></p>
+    <nav aria-label="Elsewhere"><ul class="barlinks">
+      <li><a href="https://github.com/hewcarroll/ancient_translator">Code and data</a></li>
+      <li><a href="/">Hew Carroll</a></li>
+    </ul></nav>
   </div>
 </header>
 
 <main class="wrap" id="main">
+  <nav aria-label="Modes"><ul class="modes">
+    {{modes}}
+  </ul></nav>
+  <div class="intro">
+    <h1><span lang="{{lang}}">{{title}}</span>, word by word</h1>
+    <p class="lede">Every option shown for a word comes from a printed dictionary or grammar, and the app names which one. Rules choose the forms and build a literal line. No AI model is involved. The English line under each verse is written by hand, and the app records which options it was chosen from.</p>
+    <p class="links"><a href="#sources">Sources</a> · <a href="#how">How it works</a></p>
+  </div>
   <nav class="stanzas" aria-label="Stanzas">
     <button type="button" id="prev" class="nav-btn">← Previous</button>
     <label for="pick" class="sr">Stanza</label>

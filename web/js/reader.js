@@ -2,7 +2,7 @@
 // pages use it: the prepared texts (text.js) and typed text (translate.js). It analyses
 // nothing: the readings come from the engine, in the build or in this browser.
 
-import { render, literalLine, alternatives } from '../lib/en/english.js';
+import { render, literalLine, literalParts, alternatives } from '../lib/en/english.js';
 
 export const $ = (id) => document.getElementById(id);
 export const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
@@ -83,7 +83,7 @@ export function createReader({ D, choices, save = () => {}, changed = () => {}, 
     return { tok, r, sense };
   }
 
-  function literalFor(si, li) {
+  function itemsFor(si, li) {
     const line = D.stanzas[si].lines[li];
     const items = line.tokens.map((_, ti) => {
       const { tok, r, sense } = chosen(si, li, ti);
@@ -92,7 +92,38 @@ export function createReader({ D, choices, save = () => {}, changed = () => {}, 
     });
     // keep the line's own punctuation after each word
     items.forEach((it, ti) => { const t = line.tokens[ti]; const next = line.tokens[ti + 1]; const gap = line.text.slice(t.end, next ? next.start : undefined); const p = gap.replace(/\s/g, ''); if (p && it.text) it.text += p; });
-    return literalLine(items);
+    return items;
+  }
+  const literalFor = (si, li) => literalLine(itemsFor(si, li));
+  // The literal line as parts, each with i, the word of the line it renders.
+  const partsFor = (si, li) => literalParts(itemsFor(si, li));
+
+  // What a word can be rendered as: each reading with each of its senses, as the
+  // literal line would put it, the same rendering given once. [{ r, s, text, label, on }]
+  function alternativesFor(si, li, ti, max = 8) {
+    const tok = D.stanzas[si].lines[li].tokens[ti];
+    const { r: cur, sense: curSense } = chosen(si, li, ti);
+    const out = []; const seen = new Set();
+    // Taken in turn from each reading, so a word's other readings are not crowded out
+    // by the many senses of its first.
+    const per = tok.readings.map((r, ri) => { const ss = sensesOf(r); return (ss.length ? ss : [null]).map((s) => ({ r, ri, s })); });
+    const turns = [];
+    for (let k = 0; per.some((l) => l[k]); k++) per.forEach((l) => { if (l[k]) turns.push(l[k]); });
+    for (const { r, ri, s } of turns) {
+      const text = render(r, s?.gloss ?? '', { middleSense: s?.middle, phrase: s?.phrase }).text || '(not translated)';
+      const on = r === cur && (s?.key ?? null) === (curSense?.key ?? null);
+      if (seen.has(text) && !on) continue;
+      seen.add(text);
+      out.push({ r: ri, s: s?.key ?? null, text, label: `${r.lemma}, ${tagWords(r.tags)}${s ? ` · ${s.source}` : ''}`, on });
+    }
+    // The chosen rendering first, then the others; one entry per rendering.
+    const chosenText = out.find((a) => a.on)?.text;
+    const rest = out.filter((a) => !a.on && a.text !== chosenText);
+    return [...out.filter((a) => a.on).slice(0, 1), ...rest].slice(0, max);
+  }
+  function choose(si, li, ti, { r, s }) {
+    choices[keyOf(si, li, ti)] = s ? { r, s } : { r };
+    save();
   }
 
   function recordFor(si, li) {
@@ -178,6 +209,44 @@ export function createReader({ D, choices, save = () => {}, changed = () => {}, 
     box.append(list);
   }
 
+  // The chosen word's readings, each with its basis and rules; choosing one redraws.
+  function drawReadings(box) {
+    box.replaceChildren();
+    if (!sel) return;
+    const tok = D.stanzas[sel.si].lines[sel.li].tokens[sel.ti];
+    if (!tok.readings.length) { box.append(el('p', null, noReading ?? 'No rule or dictionary entry gives a reading for this word yet.')); return; }
+    const k = keyOf(sel.si, sel.li, sel.ti);
+    const c = choices[k] ?? {};
+    box.append(el('p', 'count', `${tok.readings.length} reading${tok.readings.length > 1 ? 's' : ''} that the rules allow.`));
+    const list = el('ol', 'readings');
+    tok.readings.forEach((r, ri) => {
+      const li = el('li', 'reading' + ((c.r ?? 0) === ri ? ' on' : ''));
+      const head = el('div', 'r-head');
+      const rb = el('input'); rb.type = 'radio'; rb.name = 'reading'; rb.id = `r-${ri}`; rb.checked = (c.r ?? 0) === ri;
+      rb.addEventListener('change', () => { choices[k] = { r: ri }; save(); changed({ focus: `r-${ri}` }); });
+      const lab = el('label'); lab.htmlFor = `r-${ri}`;
+      lab.append(el('strong', 'lemma', r.lemma), ' ', el('span', 'form', tagWords(r.tags)));
+      head.append(rb, lab);
+      li.append(head, el('p', 'basis', BASIS[r.basis] ?? r.basis));
+      if (r.why) li.append(el('p', 'basis why', `Listed ${ri === 0 ? 'first' : 'here'} because: ${r.why.join('; ')}.`));
+      if (r.attested) li.append(el('p', 'basis', `Attested: ${r.attested}`));
+      if (r.note) li.append(el('p', 'basis', r.note));
+      for (const v of r.via ?? []) { const x = cite(v.rule); if (x) { x.prepend(el('span', 'step', v.note ? `${v.note}. ` : '')); li.append(x); } if (v.source) li.append(el('p', 'cite', v.source)); }
+      const rr = cite(r.rule); if (rr) li.append(rr);
+      list.append(li);
+    });
+    box.append(list);
+  }
+  // The senses the dictionaries print for the chosen reading.
+  function drawSensesCard(box) {
+    box.replaceChildren();
+    if (!sel) return;
+    const { r } = chosen(sel.si, sel.li, sel.ti);
+    if (!r) { box.append(el('p', 'muted', 'No sense recorded for this word.')); return; }
+    const k = keyOf(sel.si, sel.li, sel.ti);
+    box.append(drawSenses(r, choices[k] ?? {}, k));
+  }
+
   function drawSenses(r, c, k) {
     const wrap = el('div', 'senses');
     const ss = sensesOf(r);
@@ -217,7 +286,7 @@ export function createReader({ D, choices, save = () => {}, changed = () => {}, 
   }
 
   return {
-    sensesOf, chosen, literalFor, recordFor, drawStanza, drawDetail,
+    sensesOf, chosen, literalFor, partsFor, alternativesFor, choose, recordFor, drawStanza, drawDetail, drawReadings, drawSensesCard,
     get sel() { return sel; }, select(s) { sel = s; },
   };
 }
