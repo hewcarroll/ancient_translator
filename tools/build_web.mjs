@@ -131,7 +131,7 @@ writeFileSync(join(WEB, 'data/languages.json'), JSON.stringify({
 // The template's "How it works" describes the Völuspá's edition; a second text will need its own.
 const esc = (x) => x.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
 for (const t of [{ id: 'voluspa', lang: 'non', title: 'Völuspá',
-  description: 'The Völuspá in Old Norse, word by word: every reading the grammar rules allow, every sense the public-domain dictionaries print, and three older translations beside it.' }]) {
+  description: 'The Völuspá in Old Norse, word by word, with every reading the grammar rules allow and every sense the public-domain dictionaries print. Three older translations stand beside it.' }]) {
   const page = readFileSync(join(ROOT, 'tools/templates/text.html'), 'utf8').replace(/\{\{(\w+)\}\}/g, (m, k) => esc(t[k] ?? m));
   if (/\{\{\w+\}\}/.test(page)) throw new Error(`text page ${t.id}: a slot is not filled`);
   mkdirSync(join(WEB, t.id), { recursive: true });
