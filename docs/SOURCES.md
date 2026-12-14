@@ -26,6 +26,8 @@ Cleasby-Vigfusson often quotes the Völuspá, but it numbers the stanzas by an o
 
 Names that neither dictionary gives as a headword are listed in `data/non/names.json`, and each form there names the text where it is attested. There are three so far: Heimdallr, Ymir and Borr.
 
+The app's Modern English has no source of its own. Its word list is every word of the English definitions and phrases in Zoëga, together with the irregular verbs and plurals listed in `engine/en/english.js`, and `engine/en/lexicon.js` builds it at each build. English to Old Norse looks a word up in that list, and language detection counts English words against it, so an English word Zoëga never uses in a definition is unknown to the app.
+
 ## The grammars
 
 Every rule in `engine/non/rules.js` cites a numbered section and a printed page of one of the two grammars below, or a dictionary entry. The section numbers were checked in the scans. Where the OCR misreads one, the right number was fixed from the unbroken sequence of sections, and for Sweet also from a second scan.

@@ -5,3 +5,8 @@ private/
 # Parsed dictionaries: rebuilt from sources/ by tools/parse_zoega.mjs and tools/parse_cv.mjs.
 data/non/zoega.json
 data/non/cv.json
+# The app's data, its copy of engine/ and the text pages: made by tools/build_web.mjs.
+web/data/
+web/lib/
+web/voluspa/
+web/NOTICE.txt
