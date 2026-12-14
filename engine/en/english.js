@@ -185,7 +185,13 @@ export function render(reading, gloss, opts = {}) {
 // before ("Bors synir" -> "sons of Borr"), a compound printed as two words
 // ("gap ... Ginnunga" = ginnungagap) given once, the Norse word order otherwise kept.
 export function literalLine(items) {
-  const parts = items.map((x) => ({ ...x }));
+  return literalParts(items).map((p) => p.text).join(' ').replace(/\s+([,;.:!?])/g, '$1');
+}
+
+// The same line as parts, each with i, the index of the word in the line it renders,
+// so a page can tie each word of the English to the word it came from.
+export function literalParts(items) {
+  const parts = items.map((x, i) => ({ ...x, i }));
   const split = new Set();
   for (const p of parts) if (p.tags === 'compound-split') { if (split.has(p.lemma)) p.text = ''; else split.add(p.lemma); }
   // "Ek man": the verb's "I" from its ending is not needed when ek stands in the line
@@ -198,6 +204,10 @@ export function literalLine(items) {
       parts[i] = { ...b, text: b.text.slice(0, b.text.length - punct.length) }; parts[i + 1] = { ...a, text: a.text + punct }; i++;
     }
   }
-  const text = parts.map((p) => p.text).filter(Boolean).join(' ').replace(/\s+([,;.:!?])/g, '$1');
-  return text.charAt(0).toUpperCase() + text.slice(1);
+  const kept = parts.filter((p) => p.text).map((p) => ({ text: p.text, i: p.i }));
+  // A part that is only punctuation joins the part before it, as the joined line has it.
+  const out = [];
+  for (const p of kept) { if (out.length && /^[,;.:!?]+$/.test(p.text)) out[out.length - 1].text += p.text; else out.push(p); }
+  if (out.length) out[0].text = out[0].text.charAt(0).toUpperCase() + out[0].text.slice(1);
+  return out;
 }

@@ -18,64 +18,100 @@
 <link rel="stylesheet" href="app.css">
 <script type="module" src="js/translate.js"></script>
 </head>
-<body>
-<a class="skip" href="#main">Skip to the translator</a>
-<header class="top">
-  <div class="wrap">
-    <p class="kicker"><a href="/">Hew Carroll</a> · Ancient Translator</p>
-    <h1>Ancient Translator</h1>
-    <p class="lede">Every option shown for a word comes from a printed dictionary or grammar, and the app names which one. Rules find the language, choose the forms and build a literal line. No AI model is involved.</p>
-    <p class="links"><a href="https://github.com/hewcarroll/ancient_translator">Code and data</a> · <a href="#texts-h">Prepared texts</a> · <a href="#how">How it works</a></p>
+<body class="tr">
+<a class="skip" href="#src">Skip to the text box</a>
+<header class="appbar">
+  <div class="bar">
+    <h1 class="brand"><span class="mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3v18M8 4l8 5M8 10l8 5"/></svg></span>Ancient Translator</h1>
+    <nav aria-label="Elsewhere"><ul class="barlinks">
+      <li><a href="https://github.com/hewcarroll/ancient_translator">Code and data</a></li>
+      <li><a href="/">Hew Carroll</a></li>
+    </ul></nav>
   </div>
 </header>
 
-<main class="wrap" id="main">
-  <form id="form" class="ask" aria-labelledby="ask-h">
-    <h2 id="ask-h">Translate a passage</h2>
-    <div class="pick-row">
-      <p class="field"><label for="from">From</label> <select id="from"><option value="auto">Detect the language</option></select></p>
-      <p class="field"><label for="to">To</label> <select id="to"></select></p>
-    </div>
-    <p class="field"><label for="src">Text</label>
-      <textarea id="src" rows="8" spellcheck="false" aria-describedby="src-help"></textarea></p>
-    <p id="src-help" class="hint">Put one line of verse on each line, and a blank line between stanzas. Up to 1,500 words.</p>
-    <p class="buttons"><button type="submit" id="go" class="primary" disabled>Translate</button>
-      <button type="button" data-example="non">Try a stanza of the Völuspá</button>
-      <button type="button" data-example="en">Try Bellows’s English for it</button></p>
-    <p id="status" class="status" role="status" aria-live="polite"></p>
-  </form>
+<main id="main" class="page">
+  <nav aria-label="Modes"><ul class="modes" id="modes">
+    <li><a href="./" aria-current="page">Text</a></li>
+  </ul></nav>
 
-  <div id="result" hidden>
-    <p id="dir-note" class="hint"></p>
-    <div class="work">
-      <section class="verse" aria-labelledby="out-h">
-        <h2 id="out-h">The text, word by word</h2>
-        <p class="hint" id="hint"></p>
-        <div id="out"></div>
-      </section>
-      <aside class="detail" aria-live="polite" aria-labelledby="w-title">
-        <h2 id="w-title">Word</h2>
-        <div id="detail"><p class="muted">No word chosen yet.</p></div>
-      </aside>
+  <section class="card" aria-label="Translator">
+    <div class="langbar">
+      <div class="side">
+        <div class="tabs" id="from-tabs" role="group" aria-label="Translate from"></div>
+        <button type="button" class="chev" id="from-more" aria-expanded="false" aria-controls="lang-panel" aria-label="All languages to translate from" title="All languages">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+      </div>
+      <button type="button" class="swap" id="swap" aria-label="Swap languages" title="Swap languages">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h15M15 4l4 4-4 4M20 16H5M9 12l-4 4 4 4"/></svg></button>
+      <div class="side">
+        <div class="tabs" id="to-tabs" role="group" aria-label="Translate to"></div>
+        <button type="button" class="chev" id="to-more" aria-expanded="false" aria-controls="lang-panel" aria-label="All languages to translate into" title="All languages">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+      </div>
     </div>
+    <div class="lang-panel" id="lang-panel" hidden>
+      <label class="sr" for="lang-search">Search languages</label>
+      <input type="search" id="lang-search" placeholder="Search languages" autocomplete="off">
+      <div class="lang-grid" id="lang-grid" role="group" aria-label="Languages"></div>
+    </div>
+
+    <div class="panes">
+      <div class="pane src">
+        <div class="field">
+          <div class="backdrop" id="backdrop" aria-hidden="true"></div>
+          <label class="sr" for="src">Text to translate</label>
+          <textarea id="src" maxlength="5000" rows="4" placeholder="Enter text" spellcheck="false" autocomplete="off" aria-describedby="status"></textarea>
+          <button type="button" class="icon clear" id="clear" aria-label="Clear the text" title="Clear" hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+        </div>
+        <div class="pane-foot">
+          <p class="try" id="try">Try <button type="button" data-example="non">a stanza of the Völuspá</button> or <button type="button" data-example="en">Bellows’s English for it</button></p>
+          <span class="counter" id="count">0 / 5,000</span>
+        </div>
+      </div>
+      <div class="pane out">
+        <div class="output" id="out"><p class="placeholder">Translation</p></div>
+        <div class="pane-foot">
+          <p class="dir-note" id="dir-note"></p>
+          <button type="button" class="icon" id="copy" aria-label="Copy the translation" title="Copy" disabled>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg></button>
+        </div>
+      </div>
+    </div>
+  </section>
+  <p class="status" id="status" role="status" aria-live="polite"></p>
+  <p class="choose" id="choose" hidden></p>
+
+  <div class="alts" id="alts" role="dialog" aria-labelledby="alts-h" hidden>
+    <p class="alts-h" id="alts-h"></p>
+    <ul id="alts-list"></ul>
+    <p class="alts-more"><a href="#dict" id="alts-more">Every reading and sense, with sources</a></p>
   </div>
 
-  <section class="about" aria-labelledby="texts-h">
-    <h2 id="texts-h">Prepared texts</h2>
-    <p>A prepared text comes in its edition, with the older public-domain translations beside it. It also has a place to write and keep your own lines, each with the record of how it was made.</p>
-    <ul id="texts"></ul>
+  <section class="dict" id="dict" aria-labelledby="dict-h" hidden>
+    <h2 id="dict-h"></h2>
+    <div class="dict-grid" id="dict-grid">
+      <section class="dcard" aria-labelledby="rd-h"><h3 id="rd-h">Readings</h3><div id="readings"></div></section>
+      <section class="dcard" aria-labelledby="sn-h"><h3 id="sn-h">Senses</h3><div id="senses"></div></section>
+    </div>
   </section>
+
+  <p class="note">Rules, not an AI model: every option for a word comes from a printed public-domain dictionary or grammar, and the page says which one. <a href="#how">How it works</a></p>
 
   <section id="how" class="about" aria-labelledby="how-h">
     <h2 id="how-h">How it works</h2>
     <p>One program serves every language. Each language has its own rules and its own dictionaries, and the page loads only the parts of the dictionaries that the words in front of it need.</p>
     <p>To find the language, the app first counts the letters by writing system. Only languages written in that system can be the answer. Then it counts how many of the words each of those languages knows, as printed in its dictionaries or as a form its grammar rules make. Capitalized words in mid-sentence are left out as names, because names pass from one language to another unchanged. The answer comes with its counts, and when the counts do not settle it, the app says so and you choose.</p>
-    <p>From Old Norse, the app gives every reading the grammar rules allow for each word, with the senses the dictionaries print for it. Rules build a literal line from the first reading of each word. You can choose a different reading or sense for any word and the line follows. From English, it lists the Old Norse words whose English definitions use each word.</p>
+    <p>From Old Norse, the app gives every reading the grammar rules allow for each word, with the senses the dictionaries print for it. Rules build a literal line from the first reading of each word. Choose any word of the translation to pick a different reading or sense, and the line follows. From English, it lists the Old Norse words whose English definitions use each word. Put one line of verse on each line, with a blank line between stanzas.</p>
     <h3>The languages</h3>
     <ul id="langs"></ul>
+    <h3 id="texts-h">Prepared texts</h3>
+    <p>A prepared text comes in its edition, with the older public-domain translations beside it. It also has a place to write and keep your own lines, each with the record of how it was made.</p>
+    <ul id="texts"></ul>
     <p class="muted">The dictionaries are used in the digitizations by Sampo Silvennoinen, under the MIT License. See <a href="NOTICE.txt">NOTICE.txt</a> for the license and for the public-domain status of every source.</p>
   </section>
 </main>
-<footer class="foot"><div class="wrap"><p class="muted" id="built"></p></div></footer>
+<footer class="foot"><div class="page"><p class="muted" id="built"></p></div></footer>
 </body>
 </html>
