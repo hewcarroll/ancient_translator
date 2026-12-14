@@ -34,7 +34,6 @@ h3 { font-size: 1.1rem; margin: 0 0 .4rem; }
 
 .top { background: var(--band); border-bottom: 1px solid var(--line); padding: 28px 0 22px; }
 .kicker { margin: 0; font-family: var(--display); font-weight: 600; letter-spacing: .02em; }
-.kicker a { text-decoration: none; }
 .lede { max-width: 62ch; color: var(--text-2); margin: 0 0 .5rem; }
 .links { margin: 0; }
 
